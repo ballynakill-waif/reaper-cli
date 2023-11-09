@@ -1,0 +1,6 @@
+Click
+python-reapy
+reapy-boost
+rich
+pretty_errors
+ipython

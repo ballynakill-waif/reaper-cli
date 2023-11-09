@@ -1,0 +1,11 @@
+README.md
+main.py
+setup.py
+packages/__init__.py
+packages/basic.py
+rcli.egg-info/PKG-INFO
+rcli.egg-info/SOURCES.txt
+rcli.egg-info/dependency_links.txt
+rcli.egg-info/entry_points.txt
+rcli.egg-info/requires.txt
+rcli.egg-info/top_level.txt

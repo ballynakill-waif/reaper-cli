@@ -1,0 +1,8 @@
+Metadata-Version: 2.1
+Name: rcli
+Version: 0.0.1
+Summary: a reaper remote control cli
+Author: Laurence Allan Lawlor
+Author-email: laurencelawlor@gmail.com
+
+a reaper remote control cli for controling transport,                 and setup controls from the terminal
