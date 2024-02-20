@@ -9,6 +9,21 @@ import ast
 import pretty_errors
 from basic import track_defaults
 import keyboard
+import configparser
+from rich import console
+import rich, os
+from rich import print
+from rich.console import Console
+import click_completion 
+current_script_path = os.path.abspath(__file__)
+git_root = os.path.dirname(current_script_path)
+global config_file_path
+config_file_path = os.path.join(git_root, 'xonf', 'config.ini')
+global config
+config = configparser.ConfigParser()
+config.read(os.path.abspath(config_file_path))
+console = Console(width=config.getint('console', 'width'))
+click_completion.init()
 
 def pause_on_space_prompt(message):
     while True:
@@ -73,7 +88,6 @@ def open(filename):
     else:
         subprocess.run(["open", "-a", "/Applications/REAPER.app"])
         print("subprocess has attempted to open reaper application")
-
 
 
 
@@ -328,6 +342,28 @@ def pause(delay):
         RPR.Main_OnCommandEx(40044, 0, 0)  # Enable "Time selection auto punch"
     else:
         pass
+
+@cli.command()
+@click.argument('filename', type=str, nargs=1, default=None)
+def project_new(filename):
+    """
+
+    :filename: TODO
+    :returns: TODO
+
+    """
+    from reathon.nodes import Project, Track
+
+    project = Project(
+            Track()
+            )
+
+    extension = "RPP"
+
+    if not filename.endswith(extension):
+        filename += "." + extension
+    project.write(filename)
+
 @cli.command()
 @click.option('--preset', type=str, required=False, default=None, help='calls preset template from scripting')
 @click.option('--log', type=str, required=False, default=track_defaults, help='calls preset template from scripting')

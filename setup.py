@@ -12,9 +12,10 @@ setup(
         author_email='laurencelawlor@gmail.com',
         install_requires=[
             'Click',
+            'click-completion',
             'python-reapy',
+            'reathon',
             'reapy-boost',
-            'msvcrt',
             'rich',
             'pretty_errors',
             'ipython'],

@@ -1,5 +1,7 @@
 Click
+click-completion
 python-reapy
+reathon
 reapy-boost
 rich
 pretty_errors
