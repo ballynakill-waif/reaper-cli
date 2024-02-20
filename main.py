@@ -8,6 +8,37 @@ from reapy import reascript_api as RPR
 import ast
 import pretty_errors
 from basic import track_defaults
+import keyboard
+
+def pause_on_space_prompt(message):
+    while True:
+        print(message + " (yes/no): ", end='', flush=True)
+        
+
+        if keyboard.is_pressed('space'):
+
+            state = RPR.GetToggleCommandState(1008)  # Command ID for "Time selection auto punch"
+            if state == 0:
+                RPR.Main_OnCommandEx(40044, 0, 0)  # Enable "Time selection auto punch"
+            else:
+                pass
+            # RPR.OnPauseButton()
+            print("\nREAPER paused.")
+            return True
+        
+        user_input = input().lower()
+        if user_input == "yes" or user_input == "y":
+
+            state = RPR.GetToggleCommandState(1008)  # Command ID for "Time selection auto punch"
+            if state == 0:
+                RPR.Main_OnCommandEx(40044, 0, 0)  # Enable "Time selection auto punch"
+            else:
+                pass
+            return True
+        elif user_input == "no" or user_input == "n":
+            return False
+        else:
+            print("Please enter either 'yes' or 'no'.")
 class TrackMonitor():
     """Docstring for ReaperClass. """
     def __init__(self, MonitorState):
@@ -42,6 +73,50 @@ def open(filename):
     else:
         subprocess.run(["open", "-a", "/Applications/REAPER.app"])
         print("subprocess has attempted to open reaper application")
+
+
+
+
+@cli.command()
+@click.argument("track_indices", nargs=-1, type=int)
+def mute_tracks(track_indices):
+    """
+    Mutes one or more tracks in Reaper.
+    """
+    for track_index in track_indices:
+        track = RPR.GetTrack(0, track_index -1)
+        RPR.SetMediaTrackInfo_Value(track, "B_MUTE", 1)
+
+
+@cli.command()
+@click.argument("track_index", nargs=-1, type=int)
+@click.argument("pan_value", nargs=1, type=int)
+def pan_tracks(track_index, pan_value):
+    # from reaper_python import *
+    for item in track_index:
+
+        track = RPR.GetTrack(0, item)
+        RPR.SetMediaTrackInfo_Value(track, "D_PAN", pan_value)
+        print('set track ' + str(item) + ' with pan value: ' + str(pan_value))
+
+@cli.command()
+@click.argument('new_start_measure', type=int)
+def set_project_start_measure(new_start_measure):
+    # Get the current project length in measures
+    project_length_measures = RPR.GetProjectLength(0)
+    
+    # Calculate the new project start position based on the measure value
+    new_start_position = RPR.TimeMap2_beatsToTime(0, new_start_measure, 1)
+    
+    # Set the new start position as a marker at index 0
+    RPR.SetProjectMarkerPosition(0, False, new_start_position, 0, 0)
+    
+    # Update the project length if necessary
+    if new_start_measure > project_length_measures:
+        new_project_length = new_start_measure
+        RPR.SetProjectLength(new_project_length, False)
+    
+    click.echo(f"Project start measure set to {new_start_measure}.")
 
 @cli.command()
 def enable_preroll():
@@ -199,7 +274,8 @@ def monitor(state):
 @cli.command()
 @click.option('--delay', type=int, required=False, help='Delay record by x seconds')
 @click.option('--monitor', type=click.Choice(['on', 'off', 'auto'], case_sensitive=False), help='set the recording track monitor')
-def rec(delay, monitor):
+@click.option('--interface', '-i', is_flag=True, required=False, default=False, help='Launch the recorder with a cli prompt for controls')
+def rec(delay, monitor, interface):
     """
     starts recording if record state is 0
     """
@@ -214,6 +290,12 @@ def rec(delay, monitor):
         RPR.Main_OnCommandEx(1013, 0, 0)  # Enable "Time selection auto punch"
     else:
        pass
+    if interface:
+        answer = pause_on_space_prompt("Is recording finished?")
+        if answer:
+            print("User chose 'yes'")
+        else:
+            print("User chose 'no'")
 
 @cli.command()
 @click.option('--delay', type=int, required=False, help='Delay record by x seconds')
@@ -235,7 +317,7 @@ def play(delay):
 @click.option('--delay', type=int, required=False, help='Delay record by x seconds')
 def pause(delay):
     """
-    starts recording if record state is 0
+    pauses recording/play if record state is 0
     """
     if delay:
         for i in range(delay):
@@ -243,7 +325,7 @@ def pause(delay):
             time.sleep(1)
     state = RPR.GetToggleCommandState(1008)  # Command ID for "Time selection auto punch"
     if state == 0:
-        RPR.Main_OnCommandEx(1008, 0, 0)  # Enable "Time selection auto punch"
+        RPR.Main_OnCommandEx(40044, 0, 0)  # Enable "Time selection auto punch"
     else:
         pass
 @cli.command()

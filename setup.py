@@ -14,6 +14,7 @@ setup(
             'Click',
             'python-reapy',
             'reapy-boost',
+            'msvcrt',
             'rich',
             'pretty_errors',
             'ipython'],
