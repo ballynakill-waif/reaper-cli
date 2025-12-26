@@ -10,3 +10,4 @@ teleprompter.egg-info/*
 eusela.egg-info/
 eusela.egg-info/*
 
+__pycache__/*

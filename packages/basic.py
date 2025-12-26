@@ -9,7 +9,14 @@ reapy.connect()
 
 # create a new project
 global project
-project = reapy.Project()
+
+
+try:
+    project = reapy.Project()
+except AttributeError as e:
+    print("Error: Reapy module does not have EnumProjects attribute. Ensure that REAPER64 is running.")
+except Exception as e:
+    print(f"Error: {e} \nEnsure that REAPER64 is running.")
 # create three tracks
 
 track_defaults = {

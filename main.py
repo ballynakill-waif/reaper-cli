@@ -1,6 +1,6 @@
 import click
-import sys, subprocess
-sys.path.append('/Users/hecate/Applications/rcli/packages')
+import sys, subprocess, os
+sys.path.append( os.environ['HOME'] + '/Applications/rcli/packages')
 import time
 import re
 import reapy as yik
@@ -493,7 +493,7 @@ def marker(proj, isrgn, pos, rgnend, name, wantidx, color, offset):
         RPR.AddProjectMarker2( proj, isrgn, target[0], rgnend, name, wantidx, int(color) )
 
 @cli.command()
-@click.argument('mark', type=int)
+@click.argument('mark', type=int, required=False)
 def snap(mark):
   """
   make time selection between edit curser and marker
@@ -502,16 +502,39 @@ def snap(mark):
   :returns: TODO
 
   """
-  marker_index = mark
-  cursor_pos = RPR.GetCursorPosition()
+  from reapy import reascript_api as R
+  cursor_position = R.GetCursorPosition()
 
-  for i in range(0, RPR.CountProjectMarkers(0, 1, 0)[0]):
-	  retval, isrgn, m_pos, _, _ = RPR.EnumProjectMarkers(i)
+  for i in range(0, R.CountProjectMarkers(0, 1, 0)[0]):
 	  
-	  if m_pos > cursor_pos:
-		  marker_index = i
-		  break
+	  
 
-  if marker_index > 0:
-	  _, prev_m_pos = RPR.EnumProjectMarkers(marker_index - 1)
-	  RPR.GetSet_LoopTimeRange(True, False, prev_m_pos, cursor_pos, False)
+	  ( retval,
+
+	  idx, isrgnOut, posOut, 
+	  rgnendOut, nameOut, markrgnindexnumberOut ) = R.EnumProjectMarkers(i, 
+	  0, 
+	  True, 1, 1, 1
+
+
+
+	   )
+	  if posOut > cursor_position:
+		  markerIndex = i
+		  break
+	  
+
+
+  if markerIndex > 0:
+	  prev_m_pos = R.EnumProjectMarkers(markerIndex -1,
+	  
+	  0, 
+	  True, 1, 1, 1
+
+   )[3]
+	  R.GetSet_LoopTimeRange(True, False, prev_m_pos, cursor_position, False)
+
+	  
+  print(retval, idx, isrgnOut, posOut, rgnendOut, nameOut, markrgnindexnumberOut)
+
+  print("Snaping to", prev_m_pos)
